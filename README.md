@@ -1,6 +1,65 @@
-you can read this project in [Medium](https://biepansiri.medium.com/%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%83%E0%B8%8A%E0%B9%89-machine-learning-%E0%B8%A1%E0%B8%B2%E0%B8%97%E0%B8%B3%E0%B8%99%E0%B8%B2%E0%B8%A2%E0%B8%99%E0%B8%B1%E0%B8%81%E0%B8%9A%E0%B8%B2%E0%B8%AA%E0%B9%80%E0%B8%81%E0%B8%95%E0%B8%9A%E0%B8%AD%E0%B8%A5-nba-%E0%B8%84%E0%B8%99%E0%B9%83%E0%B8%94%E0%B8%97%E0%B8%B5%E0%B9%88%E0%B8%88%E0%B8%B0%E0%B8%84%E0%B8%A7%E0%B9%89%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%A7%E0%B8%B1%E0%B8%A5-mvp-9a3c7fc9bf9f)
+# NBA MVP Voting Share Prediction
 
+A reproducible machine-learning project that estimates player-season NBA MVP
+voting share from end-of-season player statistics.
 
-I will update read me file later, sorry T_T
+## Refactor branch
 
+The `production-ready-refactor` branch adds a Python package, input validation,
+chronological holdout evaluation, reproducible model pipelines, ranking metrics,
+automated tests, and saved model/prediction artifacts. The original notebook
+and legacy data-preparation script remain unchanged for reference.
 
+## Modelling decisions
+
+- Keep every player-season, including zero-vote players. Training only on
+  positive-vote players and predicting for all players creates a population
+  mismatch.
+- Hold out the latest season rather than randomly splitting player rows.
+- Fit imputation and scaling inside sklearn pipelines to avoid holdout leakage.
+- Evaluate ranking quality as well as regression error.
+- Exclude legacy `WIN%` and `G/TOT` until team context is correctly rebuilt for
+  players traded during a season.
+
+## Setup
+
+Python 3.10+:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+```
+
+## Train and evaluate
+
+```bash
+nba-mvp-train --data nbastat/PlayerStat.csv --output artifacts
+```
+
+The command writes fitted models, ranked predictions, and `metrics.json`.
+
+## Tests
+
+```bash
+pytest
+```
+
+## Remaining production work
+
+1. Audit the existing CSV for duplicate player-season records, nulls, season
+   coverage, and traded-player aggregation before trusting reported metrics.
+2. Replace the scraper's fragile HTML assumptions with cached, versioned
+   ingestion and explicit schema checks.
+3. Add expanding-window backtests across multiple seasons before choosing a
+   champion model.
+4. An in-season forecast needs point-in-time features and cut-off dates; this
+   dataset currently represents end-of-season statistics.
+
+## Layout
+
+```text
+src/nba_mvp/  # data contract and training pipeline
+tests/        # validation and model smoke tests
+```
